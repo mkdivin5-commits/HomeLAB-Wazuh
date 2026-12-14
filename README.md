@@ -207,3 +207,8 @@ Et le point important : j'ai eu aucune alerte niveau 12+, donc le scénario de
 priorisation a pas vraiment été testé. C'est la prochaine étape.
 
 ## Fichiers du dépôt
+
+    README.md
+    Homelab_Wazuh_SIEM___rapport_Ezechiel_Makosso_compressed.pdf
+    script _python_lab_wazuh.py
+    images/  (captures numérotées dans l'ordre du rapport)
