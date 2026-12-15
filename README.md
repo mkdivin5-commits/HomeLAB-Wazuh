@@ -152,46 +152,47 @@ l'écrire ici plutôt que de faire croire que ça marchait.
 
 ## Le script Python
 
+## Le script Python
+
 J'ai aussi écrit un petit script pour pas relire les alertes une par une dans
 le dashboard. Il lit alerts.json (une alerte JSON par ligne) et sort un résumé
 en Markdown.
 
+Le fichier s'appelle script_python_lab.py dans le dépôt.
+
 Utilisation :
 
-    python3 generate_report.py alerts.json --out rapport_wazuh.md
+    python3 script_python_lab.py alerts.json --out rapport_wazuh.md
 
 Le script fait trois choses : lire les alertes en ignorant les lignes cassées,
 compter par règle et par IP source, et écrire un rapport Markdown avec un
 tableau des règles, un top 10 des IP et une chronologie.
 
-Le fichier s'appelle script _python_lab_wazuh.py dans le dépôt.
+### Exemple de sortie
 
-Attention : le script a tourné que sur un jeu de données reconstitué, pas sur
-le fichier d'alertes complet du labo.
+L'exemple ci-dessous vient du jeu de données reconstitué (les 15 alertes des
+tests manuels + Hydra), pas du fichier d'alertes complet qui contient aussi
+les 171 alertes de bruit de fond sur 24h.
 
-## Ce qui a pas marché / les limites
+    # Rapport de synthèse — Alertes Wazuh
 
-Faut être honnête, y a pas mal de choses que j'ai pas validées :
+    Source : `alerts.json`
+    Généré le 01/11/2026 à 18:30
 
-- un seul agent, un seul service observé (SSH sur Ubuntu). Rien sur Windows,
-  serveur web, etc.
-- Wazuh lit des journaux, il voit pas le trafic. Un scan reste invisible tant
-  que personne le fait journaliser.
-- toutes mes alertes viennent des règles par défaut, niveau 3 ou 5. Aucune
-  alerte niveau 12+, donc j'ai pas vraiment testé la priorisation.
-- un échec d'authentification c'est pas un brute-force. Sans règle de
-  fréquence, une campagne et une faute de frappe se ressemblent.
-- la détection du scan est pas prouvée. La journalisation iptables est
-  confirmée mais les règles 100100 et 100101 se sont jamais déclenchées.
-- j'ai pas mesuré les faux positifs / faux négatifs. J'ai 171 alertes de bruit
-  de fond sur 24h que j'ai pas analysées une par une.
-- j'ai pas testé le cas le plus intéressant : un brute-force qui finit par
-  réussir. C'est pourtant le signal qui compte.
-- j'ai fait que scan de ports + dictionnaire SSH, rien d'autre (pas d'élévation
-  de privilèges, pas de mouvement latéral).
-- le dashboard est en heure locale et la cible en UTC, donc mes rapprochements
-  sont à la minute, pas à la seconde.
-- aucune réponse automatisée, aucun playbook. Le labo s'arrête à l'alerte.
+    **Total d'alertes analysées : 15**
+
+    ## Alertes par règle
+
+    | Règle | Description | Niveau | Occurrences |
+    |---|---|---|---|
+    | 5760 | sshd: authentication failed | 5 | 8 |
+    | 5503 | PAM: User login failed | 5 | 6 |
+    | 5715 | sshd: authentication success | 3 | 1 |
+
+Attention : le script a tourné que sur ce jeu de données reconstitué, pas sur
+le fichier d'alertes complet du labo. Donc les chiffres de l'exemple
+correspondent aux 15 alertes des tests, pas aux ~186 alertes qu'on aurait si
+on passait le vrai alerts.json du labo (171 de bruit de fond + 15 d'attaque).
 
 ## Conclusion
 
